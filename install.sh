@@ -68,6 +68,39 @@ function recursive_symlink() {
 
 recursive_symlink
 
+# Link desktop launchers (desktop/applications) and their icons (desktop/icons)
+# Optional 3rd argument: only link files with this extension
+function link_desktop_files() {
+    local src_dir="$1"
+    local dest_dir="$2"
+    local ext="${3:-*}"
+
+    mkdir -p "$dest_dir"
+
+    for src in "$src_dir"/*.$ext; do
+        [ -f "$src" ] || continue
+        local dest="$dest_dir/${src##*/}"
+
+        if [ "$(readlink "$dest")" = "$src" ]; then continue; fi
+
+        if [ -e "$dest" ] || [ -h "$dest" ]; then
+            mkdir -p "$BACKUP_DIR/desktop"
+            echo "Backing up $dest to $BACKUP_DIR/desktop/"
+            mv "$dest" "$BACKUP_DIR/desktop/"
+        fi
+
+        echo "Creating symlink for $src to $dest"
+        ln -s "$src" "$dest"
+    done
+    unset src
+}
+
+link_desktop_files "$DOTFILES_DIR/desktop/applications" "$HOME/.local/share/applications"
+# Icons go into the user icon theme, so launchers can reference them by name (Icon=devenv)
+ICON_DIR="$HOME/.local/share/icons/hicolor"
+link_desktop_files "$DOTFILES_DIR/desktop/icons" "$ICON_DIR/scalable/apps" "svg"
+link_desktop_files "$DOTFILES_DIR/desktop/icons" "$ICON_DIR/128x128/apps" "png"
+
 # Check if the bashrc.d is referenced, and if not, write it into .bashrc
 if ! grep -wq ".bashrc.d" ~/.bashrc; then
     cat >> ~/.bashrc <<EOF

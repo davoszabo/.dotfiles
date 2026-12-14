@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DEVENV
+Comment=foot in the devenv toolbox (auto-enters tmux)
+Exec=sh -c "exec toolbox run -c devenv foot -c \\$HOME/.config/foot/foot-breeze.ini --app-id devenv bash -l"
+Icon=devenv
+StartupWMClass=devenv
+Terminal=false
+Categories=Development;
